@@ -87,6 +87,9 @@ type Object struct {
 	ModeForge int
 	// RepresentationID est le hash du nom choisi au chemin `#8/24[0]/1/0`, nil quand absent.
 	RepresentationID *int32
+	// StyleID : l'identifiant du style Forge de l'objet, au chemin `#8/0[0]/13/0` ; nil quand absent.
+	// Il renvoie à Variant.Styles et Variant.StyleGrimes.
+	StyleID *int32
 }
 
 // Variant est une variante de carte décodée.
@@ -94,6 +97,12 @@ type Variant struct {
 	Objects []Object
 	Names   []string // root[10][1] : chaînes lisibles, ordre du fichier
 	LevelID int32    // root[1][0][0]
+	// Styles : les couches de chaque style Forge de la variante, par identifiant de style
+	// (root[8]). Jamais nil après Parse ; vide sans style.
+	Styles map[int32][]StyleLayer
+	// StyleGrimes : le grime de chaque style, par identifiant de style (root[8]). Jamais nil
+	// après Parse ; vide sans style.
+	StyleGrimes map[int32]StyleGrime
 }
 
 // Parse décode un .mvar complet.
@@ -102,7 +111,7 @@ func Parse(buf []byte) (*Variant, error) {
 	if err != nil {
 		return nil, fmt.Errorf("mapvar: %w", err)
 	}
-	v := &Variant{}
+	v := &Variant{Styles: readStyles(root), StyleGrimes: readStyleGrimes(root)}
 	if hdr, ok := root.Field(1); ok {
 		if sub, ok2 := hdr.Field(0); ok2 {
 			if id, ok3 := sub.Field(0); ok3 {
@@ -170,6 +179,7 @@ func readGameplayBag(o *Object, bag Value) {
 	if t, ok := gp.Field(8); ok {
 		o.TeamIndex = int(t.Int)
 	}
+	o.StyleID = readStyleID(gp)
 	if lbls, ok := gp.Field(9); ok {
 		for _, entry := range lbls.Items {
 			if h, ok2 := entry.Field(0); ok2 {
