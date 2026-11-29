@@ -103,6 +103,9 @@ type Variant struct {
 	// StyleGrimes : le grime de chaque style, par identifiant de style (root[8]). Jamais nil
 	// après Parse ; vide sans style.
 	StyleGrimes map[int32]StyleGrime
+	// Lighting : les options « Lumières et atmosphère » de la variante, root[1][39] ; nil quand
+	// absentes.
+	Lighting *Lighting
 }
 
 // Parse décode un .mvar complet.
@@ -111,7 +114,7 @@ func Parse(buf []byte) (*Variant, error) {
 	if err != nil {
 		return nil, fmt.Errorf("mapvar: %w", err)
 	}
-	v := &Variant{Styles: readStyles(root), StyleGrimes: readStyleGrimes(root)}
+	v := &Variant{Styles: readStyles(root), StyleGrimes: readStyleGrimes(root), Lighting: readLighting(root)}
 	if hdr, ok := root.Field(1); ok {
 		if sub, ok2 := hdr.Field(0); ok2 {
 			if id, ok3 := sub.Field(0); ok3 {
