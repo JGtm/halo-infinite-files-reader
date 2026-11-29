@@ -32,8 +32,9 @@ func ecritModuleTest(t *testing.T, dir string, hd1 []byte) string {
 	buf := make([]byte, testDataStart+len(testMainPayload))
 	copy(buf, "mohd")
 	le.PutUint32(buf[4:], 53)
-	le.PutUint32(buf[0x10:], 2) // fileCount
-	le.PutUint32(buf[0x2C:], 1) // blockCount
+	le.PutUint32(buf[0x10:], 2)           // fileCount
+	le.PutUint32(buf[0x2C:], 1)           // blockCount
+	le.PutUint32(buf[offHdrResCount:], 1) // resourceCount : la seule ressource est l'entree 1
 	le.PutUint64(buf[offHdrHd1Delta:], testDelta)
 	le.PutUint64(buf[offHdrDataSize:], uint64(len(testMainPayload)))
 
@@ -43,6 +44,9 @@ func ecritModuleTest(t *testing.T, dir string, hd1 []byte) string {
 	le.PutUint32(buf[e0+offCompSize:], uint32(len(testMainPayload)))
 	le.PutUint32(buf[e0+offUncompSize:], uint32(len(testMainPayload)))
 	le.PutUint32(buf[e0+offGlobalID:], 0x11111111)
+	le.PutUint32(buf[e0+offResourceIndex:], 0)
+	le.PutUint32(buf[e0+offHeaderSize:], 4)  // en-tete de tag de 4 octets
+	le.PutUint32(buf[e0+offTagDataSize:], 2) // puis 2 octets de donnees de tag
 
 	e1 := headerSize + entryStride // dans le compagnon : un bloc brut
 	copy(buf[e1+offGroup:], "mtib")
@@ -52,8 +56,10 @@ func ecritModuleTest(t *testing.T, dir string, hd1 []byte) string {
 	le.PutUint32(buf[e1+offCompSize:], uint32(len(testHd1Payload)))
 	le.PutUint32(buf[e1+offUncompSize:], uint32(len(testHd1Payload)))
 	le.PutUint32(buf[e1+offGlobalID:], 0x22222222)
+	le.PutUint32(buf[e1+offResourceIndex:], 1)
 
 	b := testDataStart - blockEntrySize // la table des blocs finit ou commence la section de donnees
+	le.PutUint32(buf[b-4:], 1)          // table des ressources : la ressource 0 est portee par l'entree 1
 	le.PutUint32(buf[b+4:], uint32(len(testHd1Payload)))
 	le.PutUint32(buf[b+12:], uint32(len(testHd1Payload)))
 	copy(buf[testDataStart:], testMainPayload)
