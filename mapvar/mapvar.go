@@ -25,6 +25,12 @@
 //	[8]        index d'équipe (0 / 1) — ABSENT si l'objet n'est pas d'équipe
 //	[9]        liste de labels ; chaque entrée est un struct{0: hash int32}
 //
+// Autres chemins du sac #8, hors sous-arbre gameplay :
+//
+//	[23][0][0] échelle vec3 par axe local (avant, gauche, haut) — ABSENTE quand l'objet garde
+//	           l'échelle de son type
+//	[24][0]    [0] mode Forge int (3 = télescopique), [1][0] hash de représentation
+//
 // Le hash de label est un murmur3_x86_32(seed=0) du nom snake_case du label
 // (CRAQUÉ : murmur3("stockpile_socket") == 2110778921, valeur observée telle quelle
 // dans ctf_breaker.mvar). Voir objectives.go pour la table de résolution.
@@ -41,6 +47,10 @@ type Vec3 struct {
 
 // TeamUnset marque un objet sans index d'équipe.
 const TeamUnset = -1
+
+// ModeForgeTelescopique est l'Object.ModeForge d'un objet télescopique : il ajuste une des tailles
+// de son type à son échelle.
+const ModeForgeTelescopique = 3
 
 // Object est un objet placé par la variante de carte.
 type Object struct {
@@ -69,6 +79,17 @@ type Object struct {
 	// l affirmation, longtemps ecrite dans nos en-tetes, qu une carte Forge n a pas de
 	// callouts. Elle est FAUSSE : le zero ne vaut que pour les CANEVAS.
 	LocationID uint32
+	// Scale : l'échelle de l'objet par axe local (X avant, Y gauche, Z haut), au chemin
+	// `#8/23[0]/0`. nil quand l'objet n'en porte pas : il garde l'échelle unitaire de son type.
+	Scale *Vec3
+	// ModeForge : le mode Forge de l'objet, au chemin `#8/24[0]/0` (1 dynamique, 2 statique,
+	// 3 télescopique, 4 kit, d'après les noms de l'extension d'Ekur) ; 0 quand absent.
+	ModeForge int
+	// RepresentationID est le hash du nom choisi au chemin `#8/24[0]/1/0`, nil quand absent.
+	RepresentationID *int32
+	// StyleID : l'identifiant du style Forge de l'objet, au chemin `#8/0[0]/13/0` ; nil quand absent.
+	// Il renvoie à Variant.Styles et Variant.StyleGrimes.
+	StyleID *int32
 }
 
 // Variant est une variante de carte décodée.
@@ -76,6 +97,15 @@ type Variant struct {
 	Objects []Object
 	Names   []string // root[10][1] : chaînes lisibles, ordre du fichier
 	LevelID int32    // root[1][0][0]
+	// Styles : les couches de chaque style Forge de la variante, par identifiant de style
+	// (root[8]). Jamais nil après Parse ; vide sans style.
+	Styles map[int32][]StyleLayer
+	// StyleGrimes : le grime de chaque style, par identifiant de style (root[8]). Jamais nil
+	// après Parse ; vide sans style.
+	StyleGrimes map[int32]StyleGrime
+	// Lighting : les options « Lumières et atmosphère » de la variante, root[1][39] ; nil quand
+	// absentes.
+	Lighting *Lighting
 }
 
 // Parse décode un .mvar complet.
@@ -84,7 +114,7 @@ func Parse(buf []byte) (*Variant, error) {
 	if err != nil {
 		return nil, fmt.Errorf("mapvar: %w", err)
 	}
-	v := &Variant{}
+	v := &Variant{Styles: readStyles(root), StyleGrimes: readStyleGrimes(root), Lighting: readLighting(root)}
 	if hdr, ok := root.Field(1); ok {
 		if sub, ok2 := hdr.Field(0); ok2 {
 			if id, ok3 := sub.Field(0); ok3 {
@@ -138,6 +168,8 @@ func parseObject(index int, raw Value) Object {
 // et labels de mode de jeu.
 func readGameplayBag(o *Object, bag Value) {
 	o.LocationID = readLocationID(bag)
+	o.Scale = readScale(bag)
+	o.ModeForge, o.RepresentationID = readPlacement(bag)
 	sub, ok := bag.Field(0)
 	if !ok || len(sub.Items) == 0 {
 		return
@@ -150,6 +182,7 @@ func readGameplayBag(o *Object, bag Value) {
 	if t, ok := gp.Field(8); ok {
 		o.TeamIndex = int(t.Int)
 	}
+	o.StyleID = readStyleID(gp)
 	if lbls, ok := gp.Field(9); ok {
 		for _, entry := range lbls.Items {
 			if h, ok2 := entry.Field(0); ok2 {
@@ -179,6 +212,38 @@ func readLocationID(bag Value) uint32 {
 		return 0
 	}
 	return uint32(sid.Int)
+}
+
+// readScale lit l'échelle par axe du sac #8, au chemin `23[0]/0` ; nil sans elle.
+func readScale(bag Value) *Vec3 {
+	lst, ok := bag.Field(23)
+	if !ok || len(lst.Items) == 0 {
+		return nil
+	}
+	if _, ok := lst.Items[0].Field(0); !ok {
+		return nil
+	}
+	s := readVec(lst.Items[0], 0)
+	return &s
+}
+
+// readPlacement lit la liste `24[0]` du sac #8 : le mode Forge (`/0`, 0 sans lui) et le hash de
+// représentation (`/1/0`, nil sans lui).
+func readPlacement(bag Value) (mode int, representation *int32) {
+	liste, ok := bag.Field(24)
+	if !ok || len(liste.Items) == 0 {
+		return 0, nil
+	}
+	if m, ok := liste.Items[0].Field(0); ok {
+		mode = int(m.Int)
+	}
+	if ref, ok := liste.Items[0].Field(1); ok {
+		if id, ok := ref.Field(0); ok {
+			n := int32(id.Int)
+			representation = &n
+		}
+	}
+	return mode, representation
 }
 
 func readVec(raw Value, field uint16) Vec3 {

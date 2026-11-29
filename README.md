@@ -13,14 +13,30 @@ repository; versions are tagged `vX.Y.Z`.
 
 - `himodule`: opens a `.module` archive (header `mohd`, version 53) memory-mapped, lists its
   entries by tag group (`Files`), returns a tag's decompressed bytes (`Extract`) and its resource
-  blob (`ResourceBlob`); follows the `_hd1` companion file.
+  blob (`ResourceBlob`); follows the `_hd1` companion file. `Ressources` lists the entries that
+  carry a tag's resources without reading them, and `File.Donnees` keeps the resource part of
+  the bytes `Extract` returns (the header, tag data and resource sizes are fields of `File`).
 - `ooz`: `Decompress`, the Oodle-compatible decoder for Kraken, Mermaid, Selkie and Leviathan
   blocks, vendored from the clean-room `ooz` project (C++ through cgo).
 - `mapvar`: `Parse` decodes a Forge map variant (`.mvar`) into placed objects, positions, team
-  indexes, label hashes and shapes; `DecodeRoot` reads the underlying Bond CompactBinary v2
+  indexes, label hashes and shapes, plus (v1.3.0) each object's scale, Forge mode, representation
+  and style, the variant's Forge styles and grime (`Styles`, `StyleGrimes`) and its sun and
+  lighting options (`Lighting`); `PadSpot` carries the axes of its representative object and
+  `Object.HasLabel` tests a label by name; `DecodeRoot` reads the underlying Bond CompactBinary v2
   container; `NewVolume` gives a `Contains` test for an object's shape.
 - `hinavmesh`: `Decode` turns the `navmesh.blob` that ships with a Forge map, and `DecodeNatif` the mesh resource of a native map module, into a polygon mesh
   in world coordinates. Pure Go.
+
+### The `_hd1` companion
+
+Next to a `.module`, the game installs a `.module_hd1` file: the highest mip levels of the bitmaps,
+up to 5.4 GB. It has no header; it continues the archive's data section. An entry whose `UseHd1`
+flag is set lives at `data_offset - hd1Delta` in that file (`hd1Delta` is at +0x38 of the archive
+header). The reader opens the companion only when every `UseHd1` entry fits in it, and reads one
+entry's compressed bytes at a time instead of mapping the whole file. Without the companion, or
+when it is refused, the `UseHd1` entries return an error and the rest of the archive stays
+readable. Versions 1.0 to 1.2 searched four candidate bases and rejected every negative one, so
+the right base was never a candidate and no `UseHd1` entry could be read; see `CHANGELOG.md`.
 
 ### Native maps
 
@@ -57,7 +73,7 @@ A mesh can hold polygons that are not part of the playable area: a Forge `navmes
 ## Install
 
 ```
-go get github.com/JGtm/halo-infinite-files-reader@v1.0.0
+go get github.com/JGtm/halo-infinite-files-reader@v1.3.0
 ```
 
 Works from any Go module; no `replace` directive is needed.
@@ -105,9 +121,21 @@ has no `LICENSE` file of its own here. This is a summary, not legal advice.
 ## Contributing
 
 Issues and pull requests on this repository. From the module directory: `go vet ./... && go test ./...` (exploratory probes
-sit behind the `research` build tag and are not run by default). The repository convention is French-language code
+sit behind the `research` build tag and are not run by default; tests that read a local Halo Infinite
+installation sit behind the `gamefiles` tag, take the installation's `deploy` folder from the
+`LEVELUP_HALO_DEPLOY` environment variable and skip without it. Run them one at a time:
+`go test -tags gamefiles ./himodule -run '^TestCompagnonsHd1Installation$' -count=1`). The repository convention is French-language code
 comments and many French identifiers, so expect them in the source. Design:
 [ADR 0041](../../docs/adr/0041-go-modules-under-libs.md) (modules under `libs/`).
+
+## Credits
+
+- The v1.3.0 additions to `mapvar` and `himodule` (object scale, Forge mode, representation and
+  style, Forge styles and grime, lighting, pad axes, `HasLabel`, `Ressources`, `File.Donnees`, the
+  entry size fields) and the `_hd1` companion rule come from the modified copy of this module kept by
+  llampwall (installation-08), AGPL-3.0, compatible with this module's GPL-3.0-only terms. The rule
+  is the one infinite-rs (Surasia) uses for modules above version 52.
+- `ooz`: see [`ooz/NOTICE.md`](ooz/NOTICE.md).
 
 ## Not affiliated
 
