@@ -121,16 +121,14 @@ var labelNames = map[int32]string{
 	//    radical `btb`, `firefight` et `ctf_multi` déjà vus sur les variantes ; chaque nom a été
 	//    ESSAYÉ contre les hashs non résolus du catalogue et n'est gardé que s'il en retrouve un.
 	//
-	// Les trois autres plaques (`*_plate`) n'ont pas de source écrite : elles suivent
-	// `bastion_plate` (Den) et ne sont gardées que parce que leur hash est observé (24, 53 et
-	// 18 cartes).
+	// Trois autres hashs de plaque restent SANS NOM faute de source écrite : -941529218 (24 cartes),
+	// -1246645531 (53 cartes) et 732028173 (18 cartes). Ils continuent d'apparaître parmi les
+	// non résolus ; leur forme (un marqueur ponctuel par zone de Land Grab, de Bastion et de Firefight)
+	// est observée, leur nom ne l'est pas.
 	//
 	//	nom                    cartes
 	-767961569:  "bastion_zone",         // 77 : la colline de KOTH (le jeu dit Bastion)
 	-1482301937: "bastion_plate",        // 62
-	-941529218:  "landgrab_plate",       // 24
-	-1246645531: "strongholds_plate",    // 53
-	732028173:   "firefight_plate",      // 18
 	-1257893668: "assault_site",         // 6
 	-1750228438: "btb_include",          // 18
 	1186941395:  "btb_exclude",          // 7

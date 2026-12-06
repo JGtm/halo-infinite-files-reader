@@ -459,9 +459,6 @@ func TestNomsDEtiquettesCompletes(t *testing.T) {
 	observes := map[int32]string{
 		-767961569:  "bastion_zone",
 		-1482301937: "bastion_plate",
-		-941529218:  "landgrab_plate",
-		-1246645531: "strongholds_plate",
-		732028173:   "firefight_plate",
 		-1257893668: "assault_site",
 		-1750228438: "btb_include",
 		1186941395:  "btb_exclude",

@@ -11,13 +11,15 @@ type and value, no signature changes.
 ### Changed output
 
 - **`mapvar`: more label hashes resolve to a name.** `LabelName`, `Objective.Labels`,
-  `Objective.Unresolved` and `Variant.UnresolvedLabels` now name 21 more hashes (`bastion_zone`,
-  `bastion_plate`, `landgrab_plate`, `strongholds_plate`, `firefight_plate`, `assault_site`, and
+  `Objective.Unresolved` and `Variant.UnresolvedLabels` now name 18 more hashes (`bastion_zone`,
+  `bastion_plate`, `assault_site`, and
   `btb`, `firefight`, `ctf_multi`, `totalcontrol`, `strongholds`, `slayer`, `oddball`, `ctf_neutral`,
   `landgrab`, `extraction`, `minigame`, `forge`, `tutorial` filters). A hash that was listed as unresolved is now listed
   with the names. Roles are unchanged: on the 94 Forge variants of the LevelUp catalogue, the
   objectives (role, position, shape, object index) are identical before and after; only the name
-  lists and the unresolved counts change. The King of the Hill filter (2133978317) stays unnamed.
+  lists and the unresolved counts change. The King of the Hill filter (2133978317) stays unnamed, and so do three plate-like hashes with no
+  written source: -941529218 (24 maps), -1246645531 (53 maps) and 732028173 (18 maps), seen on the
+  point markers that accompany Land Grab, Strongholds and Firefight zones. They stay in the unresolved list.
 
 ### Added
 
