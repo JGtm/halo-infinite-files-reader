@@ -144,7 +144,12 @@ var labelNames = map[int32]string{
 	-1992510718: "ctf_neutral_exclude",  // 9
 	-566869386:  "landgrab_exclude",     // 1
 	1974240091:  "extraction_exclude",   // 1
-	-1047411729: "minigame_exclude",     // 3
+	-1047411729: "minigame_exclude",
+	// Deux noms de plus, vus sur les variantes des cartes natives rapatriees le 2026-12-06 : le
+	// contraire de `forge_include` (10 occurrences sur 3 cartes) et `tutorial_exclude` (22
+	// occurrences sur 2 cartes) ; meme regle : le hash est observe, le test le recalcule.
+	820803547: "forge_exclude",
+	-50598600: "tutorial_exclude", // 3
 }
 
 // LabelName retourne le nom d'un label, ou "" s'il n'est pas résolu.

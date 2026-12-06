@@ -476,6 +476,8 @@ func TestNomsDEtiquettesCompletes(t *testing.T) {
 		-566869386:  "landgrab_exclude",
 		1974240091:  "extraction_exclude",
 		-1047411729: "minigame_exclude",
+		820803547:   "forge_exclude",
+		-50598600:   "tutorial_exclude",
 	}
 	for h, nom := range observes {
 		if got := LabelName(h); got != nom {
