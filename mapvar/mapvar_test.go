@@ -365,7 +365,7 @@ func TestHillRoleParLeHashDeRole(t *testing.T) {
 			}
 		}
 	}
-	if LabelName(LabelHashHillRole) != "bastion_zone" || LabelName(LabelHashHillMarker) != "bastion_plate" {
+	if LabelName(LabelHashHillRole) != nomRoleColline || LabelName(LabelHashHillMarker) != "bastion_plate" {
 		t.Error("le role et le marqueur de la colline portent les noms de libfilmshell (bastion_zone, bastion_plate)")
 	}
 	if LabelName(LabelHashHillInclude) != "" {
@@ -438,7 +438,7 @@ func TestCollinesDeCliffhanger(t *testing.T) {
 		if h.Shape.Family == ShapeCylinder {
 			cyl++
 		}
-		if len(h.Labels) != 1 || h.Labels[0] != "bastion_zone" ||
+		if len(h.Labels) != 1 || h.Labels[0] != nomRoleColline ||
 			len(h.Unresolved) != 1 || h.Unresolved[0] != LabelHashHillInclude {
 			t.Errorf("colline objet %d : labels %v, non resolus %v — attendu [bastion_zone] et le filtre de KOTH seul",
 				h.ObjectIdx, h.Labels, h.Unresolved)
@@ -457,7 +457,7 @@ func TestCollinesDeCliffhanger(t *testing.T) {
 // Mutation qui doit le faire rougir : retirer une entree de labelNames.
 func TestNomsDEtiquettesCompletes(t *testing.T) {
 	observes := map[int32]string{
-		-767961569:  "bastion_zone",
+		-767961569:  nomRoleColline,
 		-1482301937: "bastion_plate",
 		-1257893668: "assault_site",
 		-1750228438: "btb_include",
@@ -485,3 +485,6 @@ func TestNomsDEtiquettesCompletes(t *testing.T) {
 		}
 	}
 }
+
+// nomRoleColline est le nom que libfilmshell donne au role de la colline.
+const nomRoleColline = "bastion_zone"
