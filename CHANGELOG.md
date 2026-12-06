@@ -3,6 +3,41 @@
 Versions are tagged `vX.Y.Z`; the exported API follows semantic versioning. This file starts at
 v1.3.0; earlier versions are described by their tags and commit messages.
 
+## v1.4.0
+
+Additions to the exported API only: no symbol is removed or renamed, `Object.Flags` keeps its
+type and value, no signature changes.
+
+### Changed output
+
+- **`mapvar`: more label hashes resolve to a name.** `LabelName`, `Objective.Labels`,
+  `Objective.Unresolved` and `Variant.UnresolvedLabels` now name 18 more hashes (`bastion_zone`,
+  `bastion_plate`, `assault_site`, and
+  `btb`, `firefight`, `ctf_multi`, `totalcontrol`, `strongholds`, `slayer`, `oddball`, `ctf_neutral`,
+  `landgrab`, `extraction`, `minigame`, `forge`, `tutorial` filters). A hash that was listed as unresolved is now listed
+  with the names. Roles are unchanged: on the 94 Forge variants of the LevelUp catalogue, the
+  objectives (role, position, shape, object index) are identical before and after; only the name
+  lists and the unresolved counts change. The King of the Hill filter (2133978317) stays unnamed, and so do three plate-like hashes with no
+  written source: -941529218 (24 maps), -1246645531 (53 maps) and 732028173 (18 maps), seen on the
+  point markers that accompany Land Grab, Strongholds and Firefight zones. They stay in the unresolved list.
+
+### Added
+
+- `mapvar`: `ObjectType` (the game's object type, field #7, named: `ObjectTypeSpawnPoint`,
+  `ObjectTypeKillVolume`, ...) and `Object.Type()`, next to `Object.Flags`, which stays.
+- `mapvar`: the mode appearance rule, `Object.SpawnsIn(mode)`, `Variant.ObjectsIn(mode)` and
+  `Object.ModeFilters()`: an object exists in a mode when it does not carry `<mode>_exclude` and,
+  once it carries any `*_include` label, when it carries `<mode>_include`.
+- `mapvar`: the closers (player, universal and team blockers, doors, gates, barriers) by Forge type:
+  `CloserKind`, `Closer`, `Object.Closer()` and `Variant.ClosersIn(mode)`.
+- Tests on synthetic objects (no game byte), including a pinned list of the new label hashes.
+
+### Credits
+
+Label names `bastion_zone`, `bastion_plate` and `assault_site`, the object-type names and the Forge
+object names behind the closers table come from libfilmshell (OpenSpartan, Den, MIT). The appearance
+rule is the one of Cartographer (OpenSpartan, Den, MIT, `limits.rs`).
+
 ## v1.3.0
 
 Additions to the exported API only: no symbol is removed, no signature changes, no existing field

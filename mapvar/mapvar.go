@@ -14,7 +14,7 @@
 //	[3]        position  vec3 (repère monde, mètres — même repère que les positions joueur)
 //	[4]        vecteur up
 //	[5]        vecteur forward
-//	[7]        flags uint8
+//	[7]        type d'objet du jeu uint8 (Object.Flags brut, Object.Type nommé : voir objecttype.go)
 //	[8]        sac de propriétés — voir gameplayBag ci-dessous
 //	[10][0]    identifiant d'instance int32
 //
@@ -54,11 +54,12 @@ const ModeForgeTelescopique = 3
 
 // Object est un objet placé par la variante de carte.
 type Object struct {
-	Index      int
-	TypeID     int32
-	Pos        Vec3
-	Up         Vec3
-	Forward    Vec3
+	Index   int
+	TypeID  int32
+	Pos     Vec3
+	Up      Vec3
+	Forward Vec3
+	// Flags : le type d'objet du jeu (champ #7), brut ; Object.Type le nomme.
 	Flags      uint8
 	Category   int
 	TeamIndex  int

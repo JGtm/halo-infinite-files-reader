@@ -351,9 +351,10 @@ func TestHillRoleParLeHashDeRole(t *testing.T) {
 				break
 			}
 		}
-		// Les hashs de KOTH restent NON RESOLUS : ils n'ont pas de nom, on ne l'invente pas.
+		// Le FILTRE de KOTH reste NON RESOLU : son nom n'est pas retrouve, on ne l'invente pas.
+		// (Le hash de role, lui, porte le nom `bastion_zone` depuis la v1.4.0.)
 		for _, h := range c.labels {
-			if h == LabelHashHillRole || h == LabelHashHillInclude {
+			if h == LabelHashHillInclude {
 				trouve := false
 				for _, u := range unknown {
 					trouve = trouve || u == h
@@ -364,8 +365,11 @@ func TestHillRoleParLeHashDeRole(t *testing.T) {
 			}
 		}
 	}
-	if LabelName(LabelHashHillRole) != "" || LabelName(LabelHashHillInclude) != "" {
-		t.Error("les hashs de KOTH ne doivent pas avoir de nom dans labelNames tant qu'il n'est pas retrouve")
+	if LabelName(LabelHashHillRole) != nomRoleColline || LabelName(LabelHashHillMarker) != "bastion_plate" {
+		t.Error("le role et le marqueur de la colline portent les noms de libfilmshell (bastion_zone, bastion_plate)")
+	}
+	if LabelName(LabelHashHillInclude) != "" {
+		t.Error("le filtre de KOTH ne doit pas avoir de nom dans labelNames tant qu'il n'est pas retrouve")
 	}
 }
 
@@ -434,8 +438,9 @@ func TestCollinesDeCliffhanger(t *testing.T) {
 		if h.Shape.Family == ShapeCylinder {
 			cyl++
 		}
-		if len(h.Labels) != 0 || len(h.Unresolved) != 2 {
-			t.Errorf("colline objet %d : labels %v, non resolus %v — attendu 0 nom et 2 hashs",
+		if len(h.Labels) != 1 || h.Labels[0] != nomRoleColline ||
+			len(h.Unresolved) != 1 || h.Unresolved[0] != LabelHashHillInclude {
+			t.Errorf("colline objet %d : labels %v, non resolus %v — attendu [bastion_zone] et le filtre de KOTH seul",
 				h.ObjectIdx, h.Labels, h.Unresolved)
 		}
 	}
@@ -443,3 +448,43 @@ func TestCollinesDeCliffhanger(t *testing.T) {
 		t.Errorf("cylindres = %d, attendu 2 (r 4,0 et r 3,7)", cyl)
 	}
 }
+
+// TestNomsDEtiquettesCompletes : les noms ajoutes en v1.4.0 se resolvent. Chaque nom retombe sur
+// son hash (la coherence de toute la table est deja exigee par TestLabelTableIsSelfConsistent) ;
+// les valeurs de hash ci-dessous sont celles OBSERVEES sur les variantes du catalogue, ecrites en
+// dur pour que le test echoue si un nom change de hash ou disparait.
+//
+// Mutation qui doit le faire rougir : retirer une entree de labelNames.
+func TestNomsDEtiquettesCompletes(t *testing.T) {
+	observes := map[int32]string{
+		-767961569:  nomRoleColline,
+		-1482301937: "bastion_plate",
+		-1257893668: "assault_site",
+		-1750228438: "btb_include",
+		1186941395:  "btb_exclude",
+		-48901254:   "firefight_exclude",
+		1671527437:  "ctf_multi_include",
+		811615585:   "totalcontrol_exclude",
+		-1191131830: "strongholds_exclude",
+		-87414042:   "slayer_include",
+		-253235056:  "slayer_exclude",
+		1191941951:  "oddball_exclude",
+		-1992510718: "ctf_neutral_exclude",
+		-566869386:  "landgrab_exclude",
+		1974240091:  "extraction_exclude",
+		-1047411729: "minigame_exclude",
+		820803547:   "forge_exclude",
+		-50598600:   "tutorial_exclude",
+	}
+	for h, nom := range observes {
+		if got := LabelName(h); got != nom {
+			t.Errorf("LabelName(%d) = %q, attendu %q", h, got, nom)
+		}
+		if LabelHash(nom) != h {
+			t.Errorf("LabelHash(%q) = %d, attendu %d", nom, LabelHash(nom), h)
+		}
+	}
+}
+
+// nomRoleColline est le nom que libfilmshell donne au role de la colline.
+const nomRoleColline = "bastion_zone"
