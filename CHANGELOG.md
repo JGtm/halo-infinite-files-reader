@@ -3,7 +3,7 @@
 Versions are tagged `vX.Y.Z`; the exported API follows semantic versioning. This file starts at
 v1.3.0; earlier versions are described by their tags and commit messages.
 
-## Unreleased (next: v1.4.0)
+## v1.4.0
 
 Additions to the exported API only: no symbol is removed or renamed, `Object.Flags` keeps its
 type and value, no signature changes.
