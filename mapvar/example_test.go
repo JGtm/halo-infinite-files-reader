@@ -28,3 +28,20 @@ func ExampleParse() {
 		fmt.Printf("sun: yaw %.1f, pitch %.1f degrees\n", l.SunDirection.Yaw, l.SunDirection.Pitch)
 	}
 }
+
+// Read which objects of a map variant close a passage, and in which game modes they exist: a closer
+// (blocker, door, gate, barrier) labelled `infection_exclude` is absent from an Infection game.
+func ExampleVariant_ClosersIn() {
+	buf, err := os.ReadFile("map.mvar")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := mapvar.Parse(buf)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, o := range v.ClosersIn("slayer") {
+		c, _ := o.Closer()
+		fmt.Printf("%s %q at %+v (type %s)\n", c.Kind, c.Name, o.Pos, o.Type())
+	}
+}

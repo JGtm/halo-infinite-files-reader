@@ -23,7 +23,9 @@ repository; versions are tagged `vX.Y.Z`.
   and style, the variant's Forge styles and grime (`Styles`, `StyleGrimes`) and its sun and
   lighting options (`Lighting`); `PadSpot` carries the axes of its representative object and
   `Object.HasLabel` tests a label by name; `DecodeRoot` reads the underlying Bond CompactBinary v2
-  container; `NewVolume` gives a `Contains` test for an object's shape.
+  container; `NewVolume` gives a `Contains` test for an object's shape. Unreleased additions: the game's object
+  type by name (`ObjectType`, `Object.Type`), the mode appearance rule (`Object.SpawnsIn`,
+  `Variant.ObjectsIn`) and the closers by Forge type (`Object.Closer`, `Variant.ClosersIn`).
 - `hinavmesh`: `Decode` turns the `navmesh.blob` that ships with a Forge map, and `DecodeNatif` the mesh resource of a native map module, into a polygon mesh
   in world coordinates. Pure Go.
 
@@ -135,6 +137,9 @@ comments and many French identifiers, so expect them in the source. Design:
   entry size fields) and the `_hd1` companion rule come from the modified copy of this module kept by
   llampwall (installation-08), AGPL-3.0, compatible with this module's GPL-3.0-only terms. The rule
   is the one infinite-rs (Surasia) uses for modules above version 52.
+- The object-type names, the label names `bastion_zone`, `bastion_plate` and `assault_site`, the table of
+  closers (Forge object names) and the mode appearance rule come from libfilmshell and Cartographer
+  (OpenSpartan, Den, MIT).
 - `ooz`: see [`ooz/NOTICE.md`](ooz/NOTICE.md).
 
 ## Not affiliated
