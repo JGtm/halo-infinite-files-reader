@@ -171,3 +171,44 @@ func lireRef(t *testing.T, chemin string) map[uint32][]hiweapon.Barrel {
 	}
 	return out
 }
+
+// TestCanonsInstallationIntegres : contrôles sans fichier externe, rejoués dès que le jeu est installé.
+func TestCanonsInstallationIntegres(t *testing.T) {
+	tags := weapTags(t)
+	if len(tags) != 194 {
+		t.Errorf("%d tags weap lus, 194 attendus", len(tags))
+	}
+	cas := []struct {
+		nom                 string
+		tag                 uint32
+		canons, tirs, projs int
+		cadence             float32
+	}{
+		{"Fusil électrique", 0x1a22fee6, 1, 3, 1, 60},
+		{"Calcineur", 0x2ac9c2ff, 2, 0, 6, 1.337},
+		{"BR75", 0x2b1824d5, 1, 3, 1, 15},
+		{"Marteau", 0x841ac5e5, 0, 0, 0, 0},
+		{"Épée", 0x4ff3937e, 0, 0, 0, 0},
+	}
+	for _, c := range cas {
+		data, ok := tags[c.tag]
+		if !ok {
+			t.Errorf("%s : weap %08x absent du jeu", c.nom, c.tag)
+			continue
+		}
+		b, err := hiweapon.ReadBarrels(data)
+		if err != nil {
+			t.Errorf("%s : %v", c.nom, err)
+			continue
+		}
+		if len(b) != c.canons {
+			t.Errorf("%s : %d canon(s), %d attendu(s)", c.nom, len(b), c.canons)
+			continue
+		}
+		for i, x := range b {
+			if x.ShotsPerFire != [2]int{c.tirs, c.tirs} || x.ProjectilesPerShot != c.projs || x.RoundsPerSecond != [2]float32{c.cadence, c.cadence} {
+				t.Errorf("%s canon %d : tirs %v, projectiles %d, cadence %v ; attendu %d, %d, %g", c.nom, i, x.ShotsPerFire, x.ProjectilesPerShot, x.RoundsPerSecond, c.tirs, c.projs, c.cadence)
+			}
+		}
+	}
+}
