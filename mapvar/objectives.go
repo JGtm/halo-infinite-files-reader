@@ -106,12 +106,53 @@ var labelNames = map[int32]string{
 	// n'entre pas dans cette table (meme regle que les marqueurs de Bastion et de KOTH).
 	-886053664: "landgrab_include",
 	996801386:  "landgrab_zone",
+	// --- Noms complétés (v1.4.0) ---
+	//
+	// Chacun de ces noms est une entrée dont le murmur3 RETOMBE sur un hash que des variantes
+	// portent réellement : mesure sur les 94 variantes Forge lisibles du catalogue de LevelUp,
+	// chaque hash présent dans 1 à 77 variantes (colonne « cartes » ci-dessous). Aucun nom n'est
+	// posé sans ce témoin ; TestLabelTableIsSelfConsistent recalcule le hash de chaque nom.
+	//
+	// Les noms viennent de deux sources, et la table n'en invente aucun :
+	//  - la table des étiquettes de libfilmshell (OpenSpartan, Den, licence MIT,
+	//    `src/map_variant.rs`, constante ROLES) : `bastion_zone`, `bastion_plate`, `assault_site` ;
+	//  - le vocabulaire `<mode>_include` / `<mode>_exclude` de Cartographer (OpenSpartan, Den,
+	//    licence MIT, `src/host/src/limits.rs`, fonction `spawns` et liste MODES), complété du
+	//    radical `btb`, `firefight` et `ctf_multi` déjà vus sur les variantes ; chaque nom a été
+	//    ESSAYÉ contre les hashs non résolus du catalogue et n'est gardé que s'il en retrouve un.
+	//
+	// Les trois autres plaques (`*_plate`) n'ont pas de source écrite : elles suivent
+	// `bastion_plate` (Den) et ne sont gardées que parce que leur hash est observé (24, 53 et
+	// 18 cartes).
+	//
+	//	nom                    cartes
+	-767961569:  "bastion_zone",         // 77 : la colline de KOTH (le jeu dit Bastion)
+	-1482301937: "bastion_plate",        // 62
+	-941529218:  "landgrab_plate",       // 24
+	-1246645531: "strongholds_plate",    // 53
+	732028173:   "firefight_plate",      // 18
+	-1257893668: "assault_site",         // 6
+	-1750228438: "btb_include",          // 18
+	1186941395:  "btb_exclude",          // 7
+	-48901254:   "firefight_exclude",    // 13
+	1671527437:  "ctf_multi_include",    // 11
+	811615585:   "totalcontrol_exclude", // 17
+	-1191131830: "strongholds_exclude",  // 3
+	-87414042:   "slayer_include",       // 12
+	-253235056:  "slayer_exclude",       // 7
+	1191941951:  "oddball_exclude",      // 12
+	-1992510718: "ctf_neutral_exclude",  // 9
+	-566869386:  "landgrab_exclude",     // 1
+	1974240091:  "extraction_exclude",   // 1
+	-1047411729: "minigame_exclude",     // 3
 }
 
 // LabelName retourne le nom d'un label, ou "" s'il n'est pas résolu.
 func LabelName(hash int32) string { return labelNames[hash] }
 
-// LABELS DE KOTH — HASHS ETABLIS, NOMS NON RETROUVES (lot C-ter volet 2, 2026-08-19).
+// LABELS DE KOTH — HASHS ETABLIS (lot C-ter volet 2, 2026-08-19). Depuis la v1.4.0, le ROLE et le
+// MARQUEUR portent les noms de libfilmshell (`bastion_zone`, `bastion_plate`, voir labelNames) ;
+// le FILTRE reste sans nom, et c'est lui que la suite de ce commentaire nomme « non retrouve ».
 //
 // Les collines de King of the Hill vivent dans la variante de CARTE, sous un motif identique
 // a celui des autres modes du meme fichier (volume + filtre de mode + marqueur ponctuel) :
