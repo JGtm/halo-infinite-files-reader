@@ -109,3 +109,13 @@ Reading of the history for this page:
 
 Compliance: no file of this module was read from the installation: the five game-content fixtures are files of the
 Halo UGC service, an explicit exception of D5, not a case the rule covers.
+
+## Offsets measured by a third party (`hiweapon`)
+
+The `hiweapon` package reads the `barrels` block of a `weap` tag. The offsets it uses (the size of one barrel,
+the position of each field read, the projectile reference, and the spacing of the root block fields of a `weap`
+that locates the block) are numbers, credited as follows: "décalages du bloc `barrels` mesurés par llampwall, projet hindsight / infinite-theater-3d".
+They were measured on the installed game by aligning a reference layout on the live tag's
+own struct and tag-reference tables. The code of the package is a rewrite; only these numbers are taken, with
+this credit. No file extracted from the game is part of the repository: the package reads a tag's bytes given
+by the caller, and its `gamefiles` test needs a local installation.
