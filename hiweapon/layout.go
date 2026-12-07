@@ -66,10 +66,10 @@ func rootShift(live []int) (int, error) {
 				shift = live[i] - run[0]
 			}
 		}
-		switch {
-		case matches == 1:
+		switch matches {
+		case 1:
 			return shift, nil
-		case matches == 0:
+		case 0:
 			return 0, fmt.Errorf("%w: aucune suite de champs-blocs de la racine ne porte l'espacement de référence (fenêtre de %d)", ErrLayout, len(run))
 		}
 	}
