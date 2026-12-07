@@ -3,6 +3,17 @@
 Versions are tagged `vX.Y.Z`; the exported API follows semantic versioning. This file starts at
 v1.3.0; earlier versions are described by their tags and commit messages.
 
+## v1.5.0
+
+Addition to the exported API only. No change in the output of the existing packages.
+
+### Added
+
+- `hiweapon`: `ReadBarrels` reads the barrels of a `weap` tag (rate of fire, shots per pull, rounds and projectiles per
+  shot, fire recovery, error angle, projectile), with the typed errors `ErrNotATag`, `ErrLayout` and
+  `ErrUnexpectedGroup`. Field offsets measured by llampwall (hindsight / infinite-theater-3d project). Replayed on the
+  194 `weap` tags of the local installation by a `gamefiles` test.
+
 ## v1.4.0
 
 Additions to the exported API only: no symbol is removed or renamed, `Object.Flags` keeps its

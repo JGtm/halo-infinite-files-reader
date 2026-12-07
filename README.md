@@ -28,6 +28,11 @@ repository; versions are tagged `vX.Y.Z`.
   `Variant.ObjectsIn`) and the closers by Forge type (`Object.Closer`, `Variant.ClosersIn`).
 - `hinavmesh`: `Decode` turns the `navmesh.blob` that ships with a Forge map, and `DecodeNatif` the mesh resource of a native map module, into a polygon mesh
   in world coordinates. Pure Go.
+- `hiweapon`: `ReadBarrels` reads the barrels of a `weap` tag (the bytes `himodule` extracts): per barrel the rate of
+  fire and its bounds, shots per trigger pull, rounds and projectiles per shot, fire recovery time, error angle and
+  the `proj` tag fired. A weapon without a barrel (Gravity Hammer, Energy Sword) answers an empty list; a layout
+  that is not the measured one is a typed error (`ErrNotATag`, `ErrLayout`, `ErrUnexpectedGroup`), never a guessed
+  value. The field offsets were measured by llampwall (see `NOTICE.md`). Pure Go.
 
 ### The `_hd1` companion
 
@@ -106,7 +111,7 @@ for _, f := range m.Files("sbsp") { // "" lists every entry
 ## Requirements
 
 Go 1.26.11 (`go.mod`). `himodule` and `ooz` need cgo (`CGO_ENABLED=1`) and a C++ compiler
-(developed with mingw-w64 g++; the build flags include `-msse4.1`). `mapvar` and `hinavmesh`
+(developed with mingw-w64 g++; the build flags include `-msse4.1`). `mapvar`, `hinavmesh` and `hiweapon`
 are pure Go. To use the module you need a local Halo Infinite installation; to build it you do
 not.
 
