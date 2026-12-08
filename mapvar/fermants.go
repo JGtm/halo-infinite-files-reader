@@ -15,7 +15,7 @@ package mapvar
 //	bloqueur universel   « Universal Blocker » et « Scalable Universal Blocker »
 //	bloqueur d'équipe    « Team Blocker » et « Scalable Team Blocker » (ne ferme que pour une équipe)
 //	porte                le mot « Door » ou « Doors » (pas Doorframe ni Doorway : des cadres)
-//	grille               le mot « Gate » (pas « Gateway », ni « Gate Outpost Engine »)
+//	grille               le mot « Gate » ou « Gates » (pas « Gateway », ni « Gate Outpost Engine »)
 //	barrière             le mot « Barrier », sauf les « Energy Barrier »
 //
 // CE QUI N'Y EST PAS, volontairement : les bloqueurs de projectiles, de véhicules et à sens
@@ -234,6 +234,7 @@ var closerTypes = map[int32]Closer{
 	1857035317:  {CloserDoor, "Welded Security Door MP"},                   // 0x6eb01c35
 	1898734760:  {CloserDoor, "Opal Unrefined Door B MP"},                  // 0x712c64a8
 	1968330654:  {CloserPlayerBlocker, "Player Blocker 32x8x8"},            // 0x7552579e
+	2019687498:  {CloserGate, "Gates Commercial District B MP"},            // 0x7861fc4a
 	2065109822:  {CloserPlayerBlocker, "Player Blocker 16x16x16"},          // 0x7b17133e
 	2081381999:  {CloserPlayerBlocker, "Player Blocker 128x32x32"},         // 0x7c0f5e6f
 	2109055802:  {CloserDoor, "High Charity Door"},                         // 0x7db5a33a
