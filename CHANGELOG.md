@@ -3,6 +3,16 @@
 Versions are tagged `vX.Y.Z`; the exported API follows semantic versioning. This file starts at
 v1.3.0; earlier versions are described by their tags and commit messages.
 
+## v1.5.1
+
+Patch: one entry added to a data table, no change to the exported API.
+
+### Changed output
+
+- **`mapvar`: a gate named in the plural is a closer.** `Object.Closer` and `Variant.ClosersIn` now recognise the
+  object type `2019687498` ("Gates Commercial District B MP") as a gate; it was ignored because the rule only matched
+  the singular "Gate". The rule reads "Gate" or "Gates", like "Door" or "Doors". No other type changes.
+
 ## v1.5.0
 
 Addition to the exported API only. No change in the output of the existing packages.

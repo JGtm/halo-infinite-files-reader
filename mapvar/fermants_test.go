@@ -6,6 +6,7 @@ import "testing"
 const (
 	typeHeavyDoor     int32 = -1909914527 // « UNSC Heavy Door »
 	typeIronGate      int32 = 1210572661  // « Iron Gate »
+	typeGatesDistrict int32 = 2019687498  // « Gates Commercial District B MP »
 	typeConstrBarrier int32 = 209024185   // « Constuction Barrier »
 	typePlayerBlocker int32 = 389427611   // « Player Blocker 16x2x8 »
 	typeScalablePlr   int32 = -949264406  // « Scalable Player Blocker »
@@ -22,6 +23,7 @@ func TestCloserFamilles(t *testing.T) {
 	}{
 		{typeHeavyDoor, CloserDoor, "UNSC Heavy Door"},
 		{typeIronGate, CloserGate, "Iron Gate"},
+		{typeGatesDistrict, CloserGate, "Gates Commercial District B MP"},
 		{typeConstrBarrier, CloserBarrier, "Constuction Barrier"},
 		{typePlayerBlocker, CloserPlayerBlocker, "Player Blocker 16x2x8"},
 		{typeScalablePlr, CloserPlayerBlocker, "Scalable Player Blocker"},
