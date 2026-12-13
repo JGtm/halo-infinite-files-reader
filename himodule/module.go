@@ -161,6 +161,10 @@ func Open(path string) (*Module, error) {
 		_ = proj.ferme()
 		return nil, fmt.Errorf("himodule: magic mohd absent (%s)", path)
 	}
+	if err := checkTables(int64(len(data)), int64(u32(data, 0x10)), int64(u32(data, 0x2C)), int64(u32(data, offHdrResCount))); err != nil {
+		_ = proj.ferme()
+		return nil, fmt.Errorf("%w (%s)", err, path)
+	}
 	m := &Module{
 		data:      data,
 		projData:  proj,
@@ -175,6 +179,27 @@ func Open(path string) (*Module, error) {
 	}
 	m.loadHd1(path)
 	return m, nil
+}
+
+// ErrTruncated is returned by Open when the header announces more entries, blocks or
+// resources than a file of that size can hold: a copy cut short, a game update in progress,
+// or a hostile archive. Test it with errors.Is.
+var ErrTruncated = errors.New("himodule: header announces more than the file holds")
+
+// checkTables refuses a header whose counts cannot fit in a file of size bytes: the entry
+// table, the block table and the resource table all live inside the file, so every later
+// read of those tables is in range once the counts pass.
+func checkTables(size, fileCount, numBlocks, resCount int64) error {
+	if headerSize+fileCount*entryStride > size {
+		return fmt.Errorf("%w: %d entries in %d bytes", ErrTruncated, fileCount, size)
+	}
+	if numBlocks*blockEntrySize > size {
+		return fmt.Errorf("%w: %d blocks in %d bytes", ErrTruncated, numBlocks, size)
+	}
+	if resCount*4 > size {
+		return fmt.Errorf("%w: %d resources in %d bytes", ErrTruncated, resCount, size)
+	}
+	return nil
 }
 
 // Close relache la projection de l'archive et ferme son compagnon.
@@ -364,7 +389,7 @@ func (m *Module) Extract(f File) ([]byte, error) {
 	}
 	if f.BlockCount == 0 {
 		base := dbase + int(f.DataOffset)
-		if base < 0 || base+f.CompSize > len(buf) {
+		if base < 0 || f.CompSize < 0 || f.UncompSize < 0 || base+f.CompSize > len(buf) {
 			return nil, fmt.Errorf("himodule: resource hors borne")
 		}
 		src := buf[base : base+f.CompSize]
@@ -375,14 +400,21 @@ func (m *Module) Extract(f File) ([]byte, error) {
 		}
 		return ooz.Decompress(src, f.UncompSize)
 	}
+	if f.UncompSize < 0 || f.FirstBlock < 0 || f.BlockCount < 0 || f.FirstBlock+f.BlockCount > m.numBlocks {
+		return nil, fmt.Errorf("himodule: blocs %d..%d hors des %d du module",
+			f.FirstBlock, f.FirstBlock+f.BlockCount, m.numBlocks)
+	}
 	out := make([]byte, f.UncompSize)
 	for i := f.FirstBlock; i < f.FirstBlock+f.BlockCount; i++ {
 		b := m.blockOff + i*blockEntrySize
+		if b < 0 || b+blockEntrySize > len(m.data) {
+			return nil, fmt.Errorf("himodule: entree de la table des blocs %d hors borne", i)
+		}
 		co, cs := int(u32(m.data, b)), int(u32(m.data, b+4))
 		dorel, ds := int(u32(m.data, b+8)), int(u32(m.data, b+12))
 		comp := u32(m.data, b+16)
 		base := dbase + int(f.DataOffset) + co
-		if base < 0 || base+cs > len(buf) || dorel+ds > len(out) {
+		if base < 0 || cs < 0 || dorel < 0 || ds < 0 || base+cs > len(buf) || dorel+ds > len(out) {
 			return nil, fmt.Errorf("himodule: bloc %d hors borne", i)
 		}
 		src := buf[base : base+cs]

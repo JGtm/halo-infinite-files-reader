@@ -3,6 +3,22 @@
 Versions are tagged `vX.Y.Z`; the exported API follows semantic versioning. This file starts at
 v1.3.0; earlier versions are described by their tags and commit messages.
 
+## v1.5.2
+
+Patch: two hostile or damaged inputs now return an error instead of crashing the process. One exported name added
+(`himodule.ErrTruncated`, `mapvar.MaxDepth`); no existing signature changes and valid input decodes as before.
+
+### Fixed
+
+- **`himodule`: a truncated module is refused.** `Open` checked nothing of the header counts, so a `.module` that
+  announces more entries, blocks or resources than the file holds (a copy cut short, a game update in progress)
+  panicked with a slice out of range. `Open` now returns an error wrapping the new `ErrTruncated`. `Extract` also
+  refuses a block range or a table entry outside the module, and negative sizes, with an error.
+- **`mapvar`: a too deeply nested `map.mvar` is refused.** `readValue` and `readStruct` recursed without a limit: a 4 MB
+  document with a million structs inside one another ended in `fatal error: stack overflow`, which no `recover` can
+  catch. Nesting deeper than `MaxDepth` (64 levels; the real variants measured reach 15) now returns an error wrapping
+  `ErrCompteHorsBornes`.
+
 ## v1.5.1
 
 Patch: one entry added to a data table, no change to the exported API.
