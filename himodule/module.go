@@ -388,17 +388,7 @@ func (m *Module) Extract(f File) ([]byte, error) {
 		return nil, err
 	}
 	if f.BlockCount == 0 {
-		base := dbase + int(f.DataOffset)
-		if base < 0 || f.CompSize < 0 || f.UncompSize < 0 || base+f.CompSize > len(buf) {
-			return nil, fmt.Errorf("himodule: resource hors borne")
-		}
-		src := buf[base : base+f.CompSize]
-		if f.CompSize == f.UncompSize {
-			out := make([]byte, f.UncompSize)
-			copy(out, src)
-			return out, nil
-		}
-		return ooz.Decompress(src, f.UncompSize)
+		return extractBlob(f, buf, dbase)
 	}
 	if f.UncompSize < 0 || f.FirstBlock < 0 || f.BlockCount < 0 || f.FirstBlock+f.BlockCount > m.numBlocks {
 		return nil, fmt.Errorf("himodule: blocs %d..%d hors des %d du module",
@@ -406,27 +396,51 @@ func (m *Module) Extract(f File) ([]byte, error) {
 	}
 	out := make([]byte, f.UncompSize)
 	for i := f.FirstBlock; i < f.FirstBlock+f.BlockCount; i++ {
-		b := m.blockOff + i*blockEntrySize
-		if b < 0 || b+blockEntrySize > len(m.data) {
-			return nil, fmt.Errorf("himodule: entree de la table des blocs %d hors borne", i)
+		if err := m.extractBlock(f, i, buf, dbase, out); err != nil {
+			return nil, err
 		}
-		co, cs := int(u32(m.data, b)), int(u32(m.data, b+4))
-		dorel, ds := int(u32(m.data, b+8)), int(u32(m.data, b+12))
-		comp := u32(m.data, b+16)
-		base := dbase + int(f.DataOffset) + co
-		if base < 0 || cs < 0 || dorel < 0 || ds < 0 || base+cs > len(buf) || dorel+ds > len(out) {
-			return nil, fmt.Errorf("himodule: bloc %d hors borne", i)
-		}
-		src := buf[base : base+cs]
-		if comp == 0 {
-			copy(out[dorel:dorel+ds], src)
-			continue
-		}
-		dec, err := ooz.Decompress(src, ds)
-		if err != nil {
-			return nil, fmt.Errorf("himodule: bloc %d: %w", i, err)
-		}
-		copy(out[dorel:dorel+ds], dec)
 	}
 	return out, nil
+}
+
+// extractBlob rend le blob unique d'une resource sans blocs, en verifiant ses bornes.
+func extractBlob(f File, buf []byte, dbase int) ([]byte, error) {
+	base := dbase + int(f.DataOffset)
+	if base < 0 || f.CompSize < 0 || f.UncompSize < 0 || base+f.CompSize > len(buf) {
+		return nil, fmt.Errorf("himodule: resource hors borne")
+	}
+	src := buf[base : base+f.CompSize]
+	if f.CompSize == f.UncompSize {
+		out := make([]byte, f.UncompSize)
+		copy(out, src)
+		return out, nil
+	}
+	return ooz.Decompress(src, f.UncompSize)
+}
+
+// extractBlock decompresse le bloc i de f dans out, apres avoir verifie que l'entree de la
+// table et les plages qu'elle annonce tiennent dans le module et dans out.
+func (m *Module) extractBlock(f File, i int, buf []byte, dbase int, out []byte) error {
+	b := m.blockOff + i*blockEntrySize
+	if b < 0 || b+blockEntrySize > len(m.data) {
+		return fmt.Errorf("himodule: entree de la table des blocs %d hors borne", i)
+	}
+	co, cs := int(u32(m.data, b)), int(u32(m.data, b+4))
+	dorel, ds := int(u32(m.data, b+8)), int(u32(m.data, b+12))
+	comp := u32(m.data, b+16)
+	base := dbase + int(f.DataOffset) + co
+	if base < 0 || cs < 0 || dorel < 0 || ds < 0 || base+cs > len(buf) || dorel+ds > len(out) {
+		return fmt.Errorf("himodule: bloc %d hors borne", i)
+	}
+	src := buf[base : base+cs]
+	if comp == 0 {
+		copy(out[dorel:dorel+ds], src)
+		return nil
+	}
+	dec, err := ooz.Decompress(src, ds)
+	if err != nil {
+		return fmt.Errorf("himodule: bloc %d: %w", i, err)
+	}
+	copy(out[dorel:dorel+ds], dec)
+	return nil
 }
